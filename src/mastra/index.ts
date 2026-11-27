@@ -9,13 +9,45 @@ import {
   SensitiveDataFilter,
 } from '@mastra/observability';
 import { dataAnalyst } from './agents/data-analyst';
+import { createServerAuth } from './auth';
 import { PrivateGateway, validatePrivateGatewayModels } from './gateways/private-gateway';
 
 await validatePrivateGatewayModels();
 
+function getCorsOptions() {
+  const origins = (process.env.CORS_ORIGIN ?? '*')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  const origin = origins.includes('*')
+    ? '*'
+    : origins.length === 1
+      ? origins[0]
+      : origins;
+
+  return {
+    origin,
+    allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowHeaders: [
+      'Content-Type',
+      'Authorization',
+      'A2A-Version',
+      'x-mastra-client-type',
+      'x-mastra-dev-playground',
+    ],
+    exposeHeaders: ['Content-Length', 'X-Requested-With'],
+    credentials: origin !== '*',
+  };
+}
+
 export const mastra = new Mastra({
   bundler: {
     externals: ['@duckdb/node-bindings'],
+  },
+  server: {
+    auth: createServerAuth(),
+    cors: getCorsOptions(),
   },
   agents: { dataAnalyst },
   gateways: {

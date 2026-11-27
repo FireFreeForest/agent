@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai-compatible-v5": "npm:@ai-sdk/openai-compatible@1.0.60",
+    "@mastra/auth": "^1.2.1",
     "@mastra/core": "1.85.0",
     "@mastra/duckdb": "1.19.1",
     "@mastra/libsql": "1.31.1",
